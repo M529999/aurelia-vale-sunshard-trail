@@ -116,25 +116,25 @@ function biomeAt(x, y, h) {
 // ---------- scatter: trees, rocks, flowers, houses ----------
 const rng = mulberry(20261224);
 const decor = [];
-for (let i = 0; i < 5200; i++) {
+for (let i = 0; i < 9800; i++) {
   const x = 3 + rng() * (WORLD - 6), y = 3 + rng() * (WORLD - 6);
   const h = heightAt(x, y), b = biomeAt(x, y, h);
-  if (b === 'water' || roadDist(x, y) < 1.7) continue;
-  if (LANDMARKS.some(l => dist(x, y, l.x, l.y) < 5.2)) continue;
+  if (b === 'water' || roadDist(x, y) < 2.7) continue;
+  if (LANDMARKS.some(l => dist(x, y, l.x, l.y) < (l.id === 'town' ? 5 : 7.5))) continue;
   const nearTown = dist(x, y, 52, 58) < 9;
   const r = rng();
-  if (b === 'forest' && r < 0.85) decor.push({ k: rng() < 0.6 ? 'pine' : 'oak', x, y, s: 0.8 + rng() * 0.7, v: rng() });
-  else if ((b === 'grass' || b === 'meadow') && r < 0.34) decor.push({ k: rng() < 0.45 ? 'oak' : 'flower', x, y, s: 0.7 + rng() * 0.8, v: rng() });
+  if (b === 'forest' && r < 0.85) decor.push({ k: rng() < 0.6 ? 'pine' : 'oak', x, y, s: 1.05 + rng() * 0.85, v: rng() });
+  else if ((b === 'grass' || b === 'meadow') && r < 0.52) decor.push({ k: rng() < 0.5 ? 'oak' : 'flower', x, y, s: 0.95 + rng() * 0.9, v: rng() });
   else if (b === 'sand' && r < 0.16) decor.push({ k: 'palm', x, y, s: 0.8 + rng() * 0.5, v: rng() });
   else if ((b === 'rock' || b === 'snow' || b === 'ember') && r < 0.3) decor.push({ k: 'rock', x, y, s: 0.6 + rng() * 1.1, v: rng() });
   else if (b === 'dry' && r < 0.2) decor.push({ k: 'cactus', x, y, s: 0.7 + rng() * 0.6, v: rng() });
-  else if (!nearTown && r < 0.05) decor.push({ k: 'bush', x, y, s: 0.7 + rng() * 0.6, v: rng() });
+  else if (!nearTown && r < 0.16) decor.push({ k: 'bush', x, y, s: 0.7 + rng() * 0.6, v: rng() });
 }
 const houses = [];
 {
-  const spots = [[47,54],[57,54],[46,61],[58,62],[50,64],[55,65],[49,51],[56,51],[43,57],[61,58],[52,66],[60,66]];
+  const spots = [[47,54],[57,54],[46,61],[58,62],[50,64],[55,65],[49,51],[56,51],[43,57],[61,58],[52,66],[60,66],[44,63],[63,54],[45,50],[59,48]];
   const roofs = ['#c94f3d','#8a5fd6','#2e8f86','#d98a2b','#b03a5b','#3d6fc9'];
-  spots.forEach(([x, y], i) => houses.push({ x, y, w: 2.2 + (i % 3) * 0.5, d: 2 + (i % 2) * 0.6, h: 1.6 + (i % 4) * 0.45, roof: roofs[i % roofs.length], wall: ['#f3e2c2','#eed9b8','#e8d3ae','#f6e8cc'][i % 4] }));
+  spots.forEach(([x, y], i) => houses.push({ x, y, w: 2.7 + (i % 3) * 0.6, d: 2.4 + (i % 2) * 0.7, h: 2.1 + (i % 4) * 0.6, roof: roofs[i % roofs.length], wall: ['#f3e2c2','#eed9b8','#e8d3ae','#f6e8cc'][i % 4] }));
   // harbour cottages + farm barns
   [[78,70],[85,70],[86,78],[76,79]].forEach(([x, y], i) => houses.push({ x, y, w: 2, d: 1.8, h: 1.5, roof: '#2e7fa8', wall: '#eef3f0' }));
   [[66,44],[74,45],[67,36]].forEach(([x, y]) => houses.push({ x, y, w: 2.6, d: 2, h: 1.7, roof: '#a03d2e', wall: '#e5c9a0' }));
@@ -177,7 +177,7 @@ const S = {
   t: 0, clock: 8.2,               // hours of day
   px: 52, py: 60.5, dir: -0.6, moving: false, speedNow: 0, hop: 0,
   vx: 49.2, vy: 62.5, va: 0.7, inVehicle: false, vSpeed: 0,
-  zoom: 1.05, camX: 52, camY: 60.5, peekX: 0, peekY: 0,
+  zoom: 1.24, camX: 52, camY: 60.5, peekX: 0, peekY: 0,
   quest: 0, xp: 340, level: 3, coins: 128, hp: 86, stamina: 100,
   shardsGot: 0, beaconLit: false, done: false,
   mapOpen: false, rain: 0, rainTarget: 0, toast: '', toastT: 0,
@@ -217,25 +217,25 @@ function setWaypoint(sx, sy) {
 }
 
 // ---------- projection ----------
-const TW = 62, TH = 31, ZH = 15;
+const TW = 62, TH = 31, ZH = 19;
 function project(x, y, z = 0) {
   const cx = S.camX + S.peekX, cy = S.camY + S.peekY;
   return [
     W / 2 + ((x - y) - (cx - cy)) * (TW / 2) * S.zoom,
-    H / 2 + ((x + y) - (cx + cy)) * (TH / 2) * S.zoom - z * ZH * S.zoom,
+    H * 0.56 + ((x + y) - (cx + cy)) * (TH / 2) * S.zoom - z * ZH * S.zoom,
   ];
 }
 function screenToWorld(sx, sy) {
   const cx = S.camX + S.peekX, cy = S.camY + S.peekY;
   const a = (sx - W / 2) / ((TW / 2) * S.zoom) + (cx - cy);
-  const b = (sy - H / 2) / ((TH / 2) * S.zoom) + (cx + cy);
+  const b = (sy - H * 0.56) / ((TH / 2) * S.zoom) + (cx + cy);
   const x = (a + b) / 2, y = (b - a) / 2;
   if (x < 1 || y < 1 || x > WORLD - 1 || y > WORLD - 1) return null;
   return { x, y };
 }
 function daylight() {  // 0 night .. 1 noon
   const c = S.clock;
-  return clamp(Math.sin((c - 6) / 12 * Math.PI) * 1.25, 0, 1);
+  return clamp(Math.sin((c - 6) / 12 * Math.PI) * 1.95, 0, 1);
 }
 function skyColors() {
   const d = daylight(), c = S.clock;
@@ -445,14 +445,14 @@ function shade(hex, f) {
   return `rgb(${r},${g},${b})`;
 }
 const BIOME_COLORS = {
-  grass: ['#69b84f', '#5da847', '#74c257'], meadow: ['#7cc75e', '#6fba52', '#86d169'],
-  forest: ['#4d9a4a', '#438c40', '#57a653'], dry: ['#cdb26a', '#c2a55c', '#d8be76'],
-  sand: ['#eed9a4', '#e6cf92', '#f4e2b2'], rock: ['#8d8fa3', '#7e8095', '#9a9cb0'],
-  snow: ['#f2f6fc', '#e4edf8', '#ffffff'], ember: ['#6e5548', '#5f483d', '#7d6252'],
+  grass: ['#5fb84a', '#54aa40', '#6cc456', '#7cc75e'], meadow: ['#7cc75e', '#8fd16a', '#6fba52', '#a5d96e'],
+  forest: ['#3f9448', '#357f3e', '#4aa653', '#2e7038'], dry: ['#d9b96a', '#cda856', '#e6c97e', '#c29a4a'],
+  sand: ['#f2ddaa', '#e9d198', '#f8e8bc', '#e2c98e'], rock: ['#8d8fa3', '#7a7d92', '#9a9cb0', '#6d7086'],
+  snow: ['#f2f6fc', '#e4edf8', '#ffffff', '#dbe7f5'], ember: ['#75564a', '#63463c', '#866252', '#54382f'],
 };
 let nightF = 0;   // 0 day .. 1 deep night, set per frame
 function lit(hex, f = 1) {
-  const d = 1 - nightF * 0.52;
+  const d = 1 - nightF * 0.36;
   return shade(hex, f * d * (1 - S.rain * 0.18));
 }
 
@@ -482,7 +482,8 @@ function drawTerrain() {
         fill = shade('#2f9fd8', (0.82 + wob * 0.3) * (1 - nightF * 0.45));
       } else {
         const cols = BIOME_COLORS[b];
-        fill = lit(cols[Math.floor(hash(x * 3, y * 7) * 3)], 0.97 + hash(x, y) * 0.06);
+        const patch = fbm(x * 0.09 + 7, y * 0.09 + 3);
+        fill = lit(cols[Math.floor(patch * 3.99)], 0.88 + patch * 0.24);
         const rd = roadDist(x + 0.5, y + 0.5);
         if (rd < 0.88 && h > 0.05) fill = lit(rd < 0.58 ? '#dec294' : '#d2b47e', 0.97 + hash(x, y) * 0.06);
         if (b === 'ember' && hash(x * 9, y * 4) > 0.93) fill = '#ff8a3d';
@@ -624,32 +625,37 @@ function drawDecor(d) {
 function drawSunspire() {
   const x = 38, y = 34, z = heightAt(x, y);
   shadow(x, y, 46);
-  box(x, y, 3.4, 3.4, 1.1, z, lit('#cfc4ae'), lit('#b8ab90'), lit('#9c8f74'));
-  box(x, y, 2.3, 2.3, 4.6, z + 1.1, lit('#f3e6c8'), lit('#e0cfa8'), lit('#c3ae84'));
-  box(x, y, 1.6, 1.6, 3.2, z + 5.7, lit('#f8eed2'), lit('#e8d8b2'), lit('#cbb98e'));
-  for (let i = 0; i < 4; i++) windowGlow(x - 0.5 + (i % 2), y + 1.17, z + 2.4 + i * 1.5, 0.11);
+  box(x, y, 5.2, 5.2, 1.4, z, lit('#cfc4ae'), lit('#b8ab90'), lit('#9c8f74'));
+  box(x, y, 3.6, 3.6, 6.4, z + 1.4, lit('#f3e6c8'), lit('#e0cfa8'), lit('#c3ae84'));
+  box(x, y, 2.5, 2.5, 4.6, z + 7.8, lit('#f8eed2'), lit('#e8d8b2'), lit('#cbb98e'));
+  box(x, y, 1.7, 1.7, 2.6, z + 12.4, lit('#fff6da'), lit('#efdcb2'), lit('#d3bd8a'));
+  for (let i = 0; i < 6; i++) windowGlow(x - 0.85 + (i % 2) * 1.7, y + 1.82, z + 3 + i * 1.55, 0.15);
   // golden spire cone
-  const [tx, ty] = project(x, y, z + 12.6);
-  const [l, ly] = project(x - 1.15, y + 0.4, z + 8.9), [r, ry] = project(x + 1.15, y + 0.4, z + 8.9);
+  const [tx, ty] = project(x, y, z + 17.4);
+  const [l, ly] = project(x - 1.7, y + 0.5, z + 13.4), [r, ry] = project(x + 1.7, y + 0.5, z + 13.4);
   poly([[tx, ty], [r, ry], [l, ly]], lit('#ffb52e'));
   poly([[tx, ty], [r, ry], [(l + r) / 2, (ly + ry) / 2 + 6 * S.zoom]], lit('#ffd94d'));
   // floating sun orb + rays
   const bob = Math.sin(S.t * 1.4) * 4 * S.zoom;
-  const g = ctx.createRadialGradient(tx, ty - 20 * S.zoom + bob, 2, tx, ty - 20 * S.zoom + bob, 52 * S.zoom);
+  const g = ctx.createRadialGradient(tx, ty - 26 * S.zoom + bob, 2, tx, ty - 26 * S.zoom + bob, 96 * S.zoom);
   g.addColorStop(0, 'rgba(255,230,140,0.95)'); g.addColorStop(0.35, 'rgba(255,190,60,0.55)'); g.addColorStop(1, 'rgba(255,170,40,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty - 20 * S.zoom + bob, 52 * S.zoom, 0, 7); ctx.fill();
-  ctx.fillStyle = '#ffe98a'; ctx.beginPath(); ctx.arc(tx, ty - 20 * S.zoom + bob, 10 * S.zoom, 0, 7); ctx.fill();
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty - 26 * S.zoom + bob, 96 * S.zoom, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffe98a'; ctx.beginPath(); ctx.arc(tx, ty - 26 * S.zoom + bob, 16 * S.zoom, 0, 7); ctx.fill();
+  // pillar of light into the sky
+  const beam = ctx.createLinearGradient(0, ty - 420 * S.zoom, 0, ty);
+  beam.addColorStop(0, 'rgba(255,220,110,0)'); beam.addColorStop(1, 'rgba(255,220,110,0.30)');
+  ctx.fillStyle = beam; ctx.fillRect(tx - 9 * S.zoom, ty - 420 * S.zoom, 18 * S.zoom, 420 * S.zoom);
   ctx.strokeStyle = 'rgba(255,210,90,0.75)'; ctx.lineWidth = 2.4 * S.zoom;
   for (let i = 0; i < 8; i++) {
     const a = S.t * 0.35 + i * Math.PI / 4;
     ctx.beginPath();
-    ctx.moveTo(tx + Math.cos(a) * 15 * S.zoom, ty - 20 * S.zoom + bob + Math.sin(a) * 15 * S.zoom);
-    ctx.lineTo(tx + Math.cos(a) * 23 * S.zoom, ty - 20 * S.zoom + bob + Math.sin(a) * 23 * S.zoom);
+    ctx.moveTo(tx + Math.cos(a) * 24 * S.zoom, ty - 26 * S.zoom + bob + Math.sin(a) * 24 * S.zoom);
+    ctx.lineTo(tx + Math.cos(a) * 38 * S.zoom, ty - 26 * S.zoom + bob + Math.sin(a) * 38 * S.zoom);
     ctx.stroke();
   }
   // banners
   for (const sgn of [-1, 1]) {
-    const [bx, by] = project(x + sgn * 1.25, y + 1.2, z + 5.4);
+    const [bx, by] = project(x + sgn * 1.9, y + 1.85, z + 7.6);
     ctx.fillStyle = '#c94f3d';
     const wave = Math.sin(S.t * 3 + sgn) * 3 * S.zoom;
     poly([[bx, by], [bx + 11 * S.zoom, by + 3 * S.zoom + wave], [bx + 9 * S.zoom, by + 30 * S.zoom], [bx, by + 34 * S.zoom]], '#c94f3d');
@@ -659,20 +665,20 @@ function drawSunspire() {
 function drawLighthouse() {
   const x = 84, y = 80, z = Math.max(heightAt(x, y), 0.4);
   shadow(x, y, 34);
-  for (let i = 0; i < 5; i++) {
-    const w = 2.3 - i * 0.24;
-    box(x, y, w, w, 1.35, z + i * 1.35, lit(i % 2 ? '#e84f4f' : '#f6f2e8'),
+  for (let i = 0; i < 6; i++) {
+    const w = 3.1 - i * 0.3;
+    box(x, y, w, w, 1.6, z + i * 1.6, lit(i % 2 ? '#e84f4f' : '#f6f2e8'),
       lit(i % 2 ? '#c93d3d' : '#ddd6c4'), lit(i % 2 ? '#a83232' : '#bfb7a2'));
   }
-  const topZ = z + 6.75;
-  box(x, y, 1.5, 1.5, 0.35, topZ, lit('#3d4a63'), lit('#2f3a4f'), lit('#242e40'));
+  const topZ = z + 9.6;
+  box(x, y, 2, 2, 0.4, topZ, lit('#3d4a63'), lit('#2f3a4f'), lit('#242e40'));
   const [lx, ly] = project(x, y, topZ + 1.05);
   ctx.fillStyle = S.beaconLit || nightF > 0.3 ? '#fff3b0' : '#bfe6f5';
-  ctx.fillRect(lx - 9 * S.zoom, ly - 11 * S.zoom, 18 * S.zoom, 20 * S.zoom);
+  ctx.fillRect(lx - 13 * S.zoom, ly - 15 * S.zoom, 26 * S.zoom, 27 * S.zoom);
   ctx.strokeStyle = lit('#3d4a63'); ctx.lineWidth = 2.4 * S.zoom;
-  ctx.strokeRect(lx - 9 * S.zoom, ly - 11 * S.zoom, 18 * S.zoom, 20 * S.zoom);
-  const [tx, ty] = project(x, y, topZ + 2.5);
-  poly([[tx, ty], [lx + 15 * S.zoom, ly - 12 * S.zoom], [lx - 15 * S.zoom, ly - 12 * S.zoom]], lit('#c94f3d'));
+  ctx.strokeRect(lx - 13 * S.zoom, ly - 15 * S.zoom, 26 * S.zoom, 27 * S.zoom);
+  const [tx, ty] = project(x, y, topZ + 3.4);
+  poly([[tx, ty], [lx + 21 * S.zoom, ly - 16 * S.zoom], [lx - 21 * S.zoom, ly - 16 * S.zoom]], lit('#c94f3d'));
   if (S.beaconLit || nightF > 0.3) {
     const a = S.t * 0.55;
     for (const sgn of [0, Math.PI]) {
@@ -692,12 +698,12 @@ function drawLighthouse() {
     ctx.fillStyle = lit('#8a6a42');
     ctx.fillRect(dx - 15 * S.zoom, dy - 3 * S.zoom, 30 * S.zoom, 6 * S.zoom);
   }
-  drawBoat(89, 85, 0.5); drawBoat(92, 79, -0.4); drawBoat(87, 90, 1.1);
+  drawBoat(89, 85, 0.5); drawBoat(93, 78, -0.4); drawBoat(86.5, 91, 1.1); drawBoat(95, 86, 0.2);
 }
 function drawBoat(x, y, a) {
   const bob = Math.sin(S.t * 1.8 + x) * 0.09;
   const [sx, sy] = project(x, y, bob);
-  const s = S.zoom, flip = Math.cos(a) >= 0 ? 1 : -1;
+  const s = S.zoom * 1.55, flip = Math.cos(a) >= 0 ? 1 : -1;
   ctx.fillStyle = 'rgba(255,255,255,0.35)';
   ctx.beginPath(); ctx.ellipse(sx, sy + 6 * s, 30 * s, 7 * s, 0, 0, 7); ctx.fill();
   poly([[sx - 26 * s * flip, sy - 4 * s], [sx + 30 * s * flip, sy - 4 * s], [sx + 18 * s * flip, sy + 8 * s], [sx - 16 * s * flip, sy + 8 * s]], lit('#a85f36'));
@@ -711,64 +717,80 @@ function drawBoat(x, y, a) {
 function drawWindmill(x, y, ph) {
   const z = heightAt(x, y);
   shadow(x, y, 26);
-  box(x, y, 1.7, 1.7, 3.6, z, lit('#f3e2c2'), lit('#ddc69c'), lit('#bfa67e'));
-  const [tx, ty] = project(x, y, z + 4.9);
-  const [lx, ly] = project(x - 1.05, y + 0.3, z + 3.6), [rx, ry] = project(x + 1.05, y + 0.3, z + 3.6);
+  box(x, y, 2.3, 2.3, 5, z, lit('#f3e2c2'), lit('#ddc69c'), lit('#bfa67e'));
+  const [tx, ty] = project(x, y, z + 6.8);
+  const [lx, ly] = project(x - 1.45, y + 0.4, z + 5), [rx, ry] = project(x + 1.45, y + 0.4, z + 5);
   poly([[tx, ty], [rx, ry], [lx, ly]], lit('#8a5a34'));
   windowGlow(x, y + 0.87, z + 2.2, 0.12);
-  const [hx, hy] = project(x, y + 0.95, z + 3.55);
+  const [hx, hy] = project(x, y + 1.3, z + 4.9);
   ctx.strokeStyle = lit('#f6f2e8'); ctx.lineWidth = 4.6 * S.zoom; ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
     const a = S.t * 0.9 + ph + i * Math.PI / 2;
-    const ex = hx + Math.cos(a) * 34 * S.zoom, ey = hy + Math.sin(a) * 34 * S.zoom;
+    const ex = hx + Math.cos(a) * 52 * S.zoom, ey = hy + Math.sin(a) * 52 * S.zoom;
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.fillStyle = lit('#ffe9b0');
     ctx.save(); ctx.translate(ex, ey); ctx.rotate(a + 0.5);
-    ctx.fillRect(-3 * S.zoom, -11 * S.zoom, 13 * S.zoom, 9 * S.zoom); ctx.restore();
+    ctx.fillRect(-4 * S.zoom, -16 * S.zoom, 20 * S.zoom, 13 * S.zoom); ctx.restore();
   }
   ctx.fillStyle = '#c94f3d'; ctx.beginPath(); ctx.arc(hx, hy, 4.6 * S.zoom, 0, 7); ctx.fill();
 }
 function drawObservatory() {
   const x = 26, y = 78, z = heightAt(x, y);
   shadow(x, y, 48);
-  box(x, y, 4.4, 4.4, 2.1, z, lit('#e6ddf2'), lit('#c9bce0'), lit('#a794c4'));
-  box(x, y, 3.4, 3.4, 1.5, z + 2.1, lit('#efe8fa'), lit('#d3c4ea'), lit('#b3a0d4'));
-  const [cx, cy] = project(x, y, z + 3.6);
+  box(x, y, 6, 6, 2.8, z, lit('#e6ddf2'), lit('#c9bce0'), lit('#a794c4'));
+  box(x, y, 4.7, 4.7, 2, z + 2.8, lit('#efe8fa'), lit('#d3c4ea'), lit('#b3a0d4'));
+  const [cx, cy] = project(x, y, z + 4.8);
   const dome = ctx.createRadialGradient(cx - 16 * S.zoom, cy - 26 * S.zoom, 6, cx, cy, 58 * S.zoom);
   dome.addColorStop(0, nightF > 0.4 ? '#8fd8ff' : '#bfe9ff');
   dome.addColorStop(0.6, '#5f7fd6'); dome.addColorStop(1, '#3d4a8f');
   ctx.fillStyle = dome;
-  ctx.beginPath(); ctx.arc(cx, cy, 68 * S.zoom, Math.PI, 0); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, 98 * S.zoom, Math.PI, 0); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2 * S.zoom;
   for (let i = -2; i <= 2; i++) {
-    ctx.beginPath(); ctx.ellipse(cx, cy, Math.abs(i) * 25 * S.zoom + 4, 68 * S.zoom, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, Math.abs(i) * 36 * S.zoom + 4, 98 * S.zoom, 0, Math.PI, 2 * Math.PI); ctx.stroke();
   }
-  // telescope poking from the dome slit
-  ctx.save(); ctx.translate(cx + 14 * S.zoom, cy - 34 * S.zoom); ctx.rotate(-0.62);
-  ctx.fillStyle = '#d9b45b'; ctx.fillRect(-6 * S.zoom, -7 * S.zoom, 58 * S.zoom, 14 * S.zoom);
-  ctx.fillStyle = '#b8913d'; ctx.fillRect(38 * S.zoom, -9 * S.zoom, 14 * S.zoom, 18 * S.zoom);
-  ctx.fillStyle = '#8fd8ff'; ctx.fillRect(50 * S.zoom, -6 * S.zoom, 4 * S.zoom, 12 * S.zoom);
+  // telescope poking from the dome slit + beam to the stars
+  ctx.save(); ctx.translate(cx + 20 * S.zoom, cy - 50 * S.zoom); ctx.rotate(-0.62);
+  ctx.fillStyle = '#d9b45b'; ctx.fillRect(-8 * S.zoom, -10 * S.zoom, 84 * S.zoom, 20 * S.zoom);
+  ctx.fillStyle = '#b8913d'; ctx.fillRect(55 * S.zoom, -13 * S.zoom, 20 * S.zoom, 26 * S.zoom);
+  ctx.fillStyle = '#8fd8ff'; ctx.fillRect(73 * S.zoom, -8 * S.zoom, 5 * S.zoom, 16 * S.zoom);
   ctx.restore();
+  if (nightF > 0.25) {
+    const bg = ctx.createLinearGradient(cx, cy, cx + 340 * S.zoom, cy - 430 * S.zoom);
+    bg.addColorStop(0, 'rgba(160,220,255,0.42)'); bg.addColorStop(1, 'rgba(160,220,255,0)');
+    ctx.fillStyle = bg;
+    poly([[cx + 52 * S.zoom, cy - 88 * S.zoom], [cx + 380 * S.zoom, cy - 470 * S.zoom], [cx + 430 * S.zoom, cy - 400 * S.zoom]], bg);
+  }
   // floating crystals
   for (let i = 0; i < 5; i++) {
     const a = S.t * 0.6 + i * 1.257;
-    const [px, py] = project(x + Math.cos(a) * 3.4, y + Math.sin(a) * 3.4, z + 3.4 + Math.sin(S.t * 1.7 + i) * 0.35);
+    const [px, py] = project(x + Math.cos(a) * 4.6, y + Math.sin(a) * 4.6, z + 4.6 + Math.sin(S.t * 1.7 + i) * 0.4);
     ctx.fillStyle = ['#c792ff', '#8fd8ff', '#ff8fb2'][i % 3];
     poly([[px, py - 15 * S.zoom], [px + 7 * S.zoom, py], [px, py + 15 * S.zoom], [px - 7 * S.zoom, py]], ctx.fillStyle);
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     poly([[px, py - 15 * S.zoom], [px + 7 * S.zoom, py], [px, py]], 'rgba(255,255,255,0.55)');
   }
-  for (let i = 0; i < 3; i++) windowGlow(x - 1.3 + i * 1.3, y + 2.22, z + 1.25, 0.13);
+  for (let i = 0; i < 4; i++) windowGlow(x - 2 + i * 1.35, y + 3.02, z + 1.7, 0.17);
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * 6.28;
+    const [lx2, ly2] = project(x + Math.cos(a) * 4.4, y + Math.sin(a) * 4.4, z + 0.9);
+    ctx.fillStyle = '#ffd94d'; ctx.beginPath(); ctx.arc(lx2, ly2, 4.2 * S.zoom, 0, 7); ctx.fill();
+    if (nightF > 0.2) {
+      const lg = ctx.createRadialGradient(lx2, ly2, 2, lx2, ly2, 40 * S.zoom);
+      lg.addColorStop(0, 'rgba(255,210,90,0.5)'); lg.addColorStop(1, 'rgba(255,210,90,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx2, ly2, 40 * S.zoom, 0, 7); ctx.fill();
+    }
+  }
 }
 function drawForge() {
   const x = 88, y = 24, z = heightAt(x, y);
   shadow(x, y, 44);
   // volcano cone behind
   const [vx, vy] = project(x + 3.5, y - 3.5, z);
-  poly([[vx, vy - 150 * S.zoom], [vx + 74 * S.zoom, vy + 8 * S.zoom], [vx - 74 * S.zoom, vy + 8 * S.zoom]], lit('#5f483d'));
-  poly([[vx, vy - 150 * S.zoom], [vx + 26 * S.zoom, vy - 96 * S.zoom], [vx - 26 * S.zoom, vy - 96 * S.zoom]], lit('#7d6252'));
+  poly([[vx, vy - 215 * S.zoom], [vx + 108 * S.zoom, vy + 10 * S.zoom], [vx - 108 * S.zoom, vy + 10 * S.zoom]], lit('#5f483d'));
+  poly([[vx, vy - 215 * S.zoom], [vx + 38 * S.zoom, vy - 138 * S.zoom], [vx - 38 * S.zoom, vy - 138 * S.zoom]], lit('#7d6252'));
   ctx.fillStyle = '#ff7a2e';
-  ctx.beginPath(); ctx.ellipse(vx, vy - 148 * S.zoom, 17 * S.zoom, 6 * S.zoom, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(vx, vy - 212 * S.zoom, 25 * S.zoom, 8 * S.zoom, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = '#ff9a3d'; ctx.lineWidth = 5 * S.zoom; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(vx - 6 * S.zoom, vy - 146 * S.zoom);
   ctx.quadraticCurveTo(vx - 22 * S.zoom, vy - 92 * S.zoom, vx - 34 * S.zoom, vy - 30 * S.zoom); ctx.stroke();
@@ -862,7 +884,7 @@ function drawTownExtras() {
       sx + Math.cos(a) * 32 * S.zoom, sy - 6 * S.zoom + Math.sin(a) * 8 * S.zoom); ctx.stroke();
   }
   // market stalls with striped canopies
-  const stalls = [[48.5, 59.5, '#e84f4f'], [55.5, 59.5, '#2e8f86'], [48.5, 56.5, '#d98a2b'], [55.5, 56.5, '#8a5fd6']];
+  const stalls = [[48.5, 59.5, '#e84f4f'], [55.5, 59.5, '#2e8f86'], [48.5, 56.5, '#d98a2b'], [55.5, 56.5, '#8a5fd6'], [52, 62.8, '#e84f8f'], [45.8, 58, '#3d6fc9'], [58.2, 58, '#2e9e5b']];
   for (const [x, y, c] of stalls) {
     const zz = heightAt(x, y);
     box(x, y, 1.7, 1.2, 0.85, zz, lit('#a8763e'), lit('#8a5f30'), lit('#6e4a24'));
@@ -878,6 +900,20 @@ function drawTownExtras() {
       const [gx, gy] = project(x - 0.6 + (i % 3) * 0.55, y + 0.25 - Math.floor(i / 3) * 0.5, zz + 0.95);
       ctx.fillStyle = ['#ff6b6b', '#ffd94d', '#9dff70', '#ff9a3d'][i % 4];
       ctx.beginPath(); ctx.arc(gx, gy, 4.4 * S.zoom, 0, 7); ctx.fill();
+    }
+  }
+  // festival bunting strung across the plaza
+  for (const [ax, ay, bx, by] of [[48, 55, 56, 55], [48, 61, 56, 61], [49, 54, 49, 62], [55, 54, 55, 62]]) {
+    const [x1, y1] = project(ax, ay, heightAt(ax, ay) + 3.4);
+    const [x2, y2] = project(bx, by, heightAt(bx, by) + 3.4);
+    ctx.strokeStyle = 'rgba(90,64,40,0.8)'; ctx.lineWidth = 1.8 * S.zoom;
+    ctx.beginPath(); ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + 26 * S.zoom, x2, y2); ctx.stroke();
+    const cols = ['#e84f4f', '#ffd94d', '#2e8f86', '#ff8fb2', '#8a5fd6', '#9dff70'];
+    for (let i = 1; i < 11; i++) {
+      const t = i / 11;
+      const px = lerp(x1, x2, t), py = lerp(y1, y2, t) + Math.sin(t * Math.PI) * 24 * S.zoom;
+      poly([[px - 6 * S.zoom, py], [px + 6 * S.zoom, py], [px, py + 13 * S.zoom]], cols[i % 6]);
     }
   }
   // lamp posts
@@ -970,7 +1006,7 @@ function drawVehicle() {
   shadow(x, y, 30);
   // body as an iso box rotated by heading: draw with screen-space transform
   const [sx, sy] = project(x, y, z);
-  const s = S.zoom * 1.32;
+  const s = S.zoom * 1.62;
   // heading in screen space
   const [hx, hy] = project(x + Math.cos(S.va), y + Math.sin(S.va), z);
   const ang = clamp(Math.atan2(hy - sy, hx - sx), -0.22, 0.22) * (hx >= sx ? 1 : -1) * 0 + clamp(Math.atan2(hy - sy, Math.abs(hx - sx) + 0.001), -0.22, 0.22);
@@ -1025,7 +1061,7 @@ function drawVehicle() {
   poly([[-31 * s, -58 * s], [-14 * s, -54 * s + fw], [-31 * s, -49 * s]], '#ffd94d');
   wheel(-21 * s, -2 * s); wheel(22 * s, -2 * s);
   ctx.restore();
-  if (!S.inVehicle && dist(S.px, S.py, x, y) < 7) {
+  if (!shotParam && !S.inVehicle && dist(S.px, S.py, x, y) < 7) {
     const [tx, ty] = project(x, y, z + 4.4);
     ctx.font = `700 ${13 * s}px system-ui, sans-serif`; ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(16,20,38,0.72)';
@@ -1173,26 +1209,48 @@ function drawSky() {
   if (d > 0.03) {
     const t = clamp((S.clock - 6) / 12, 0, 1);
     const sx = W * (0.12 + t * 0.76), sy = H * 0.42 - Math.sin(t * Math.PI) * H * 0.3;
-    const sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 150);
+    const sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 230);
     sg.addColorStop(0, `rgba(255,${215 + dawn * 20 | 0},130,${0.85 * d})`);
     sg.addColorStop(1, 'rgba(255,190,90,0)');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 150, 0, 7); ctx.fill();
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 230, 0, 7); ctx.fill();
     ctx.fillStyle = dawn > 0.4 ? '#ffb45e' : '#fff0b0';
-    ctx.beginPath(); ctx.arc(sx, sy, 30, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 42, 0, 7); ctx.fill();
   }
-  // distant peaks silhouette
-  ctx.fillStyle = `rgba(${40 + d * 60 | 0},${60 + d * 80 | 0},${110 + d * 90 | 0},${0.5 - dawn * 0.12})`;
-  ctx.beginPath(); ctx.moveTo(0, H * 0.34);
-  for (let x = 0; x <= W; x += 40) {
-    const y = H * 0.34 - (fbm(x * 0.004 + S.camX * 0.01, 3.3) * H * 0.17);
-    ctx.lineTo(x, y);
+  // distant peaks: two parallax layers with snow caps
+  for (const [base, amp, alpha, seed] of [[0.36, 0.24, 0.42, 3.3], [0.42, 0.17, 0.62, 8.7]]) {
+    ctx.fillStyle = `rgba(${34 + d * 52 | 0},${54 + d * 70 | 0},${104 + d * 84 | 0},${alpha - dawn * 0.1})`;
+    ctx.beginPath(); ctx.moveTo(0, H * base);
+    const peaks = [];
+    for (let x = 0; x <= W; x += 34) {
+      const y = H * base - (fbm(x * 0.004 + S.camX * 0.01 + seed, seed) * H * amp);
+      peaks.push([x, y]); ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H * (base + 0.08)); ctx.lineTo(0, H * (base + 0.08)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = `rgba(245,250,255,${0.5 * d + 0.18})`;
+    for (const [x, y] of peaks) if (y < H * (base - amp * 0.62)) {
+      poly([[x, y], [x + 15, y + 17], [x - 15, y + 17]], ctx.fillStyle);
+    }
   }
-  ctx.lineTo(W, H * 0.4); ctx.lineTo(0, H * 0.4); ctx.closePath(); ctx.fill();
+  // god rays at dawn / dusk
+  if (dawn > 0.25) {
+    const t = clamp((S.clock - 6) / 12, 0, 1);
+    const gx = W * (0.12 + t * 0.76), gy = H * 0.42 - Math.sin(t * Math.PI) * H * 0.3;
+    ctx.save(); ctx.translate(gx, gy);
+    for (let i = 0; i < 7; i++) {
+      const a = -0.5 + i * 0.34 + Math.sin(S.t * 0.12 + i) * 0.03;
+      const grad = ctx.createLinearGradient(0, 0, Math.cos(a) * W * 0.75, Math.sin(a) * W * 0.75);
+      grad.addColorStop(0, `rgba(255,196,96,${0.16 * dawn})`); grad.addColorStop(1, 'rgba(255,196,96,0)');
+      ctx.fillStyle = grad;
+      poly([[0, 0], [Math.cos(a - 0.045) * W * 0.75, Math.sin(a - 0.045) * W * 0.75],
+            [Math.cos(a + 0.045) * W * 0.75, Math.sin(a + 0.045) * W * 0.75]], grad);
+    }
+    ctx.restore();
+  }
   // drifting clouds
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 14; i++) {
     const cx = ((hash(i, 21) * (W + 420) + S.t * (7 + i * 1.6)) % (W + 420)) - 210;
     const cy = 34 + hash(i, 31) * H * 0.2;
-    const sc = 0.7 + hash(i, 41) * 0.9;
+    const sc = 0.95 + hash(i, 41) * 1.25;
     ctx.fillStyle = S.rain > 0.3 ? `rgba(105,118,138,${0.75})` : `rgba(255,255,255,${0.34 + d * 0.42})`;
     [[0, 0, 44], [-38, 7, 30], [38, 7, 33], [6, -15, 32]].forEach(([ox, oy, r]) => {
       ctx.beginPath(); ctx.ellipse(cx + ox * sc, cy + oy * sc, r * sc * 1.5, r * sc * 0.62, 0, 0, 7); ctx.fill();
@@ -1240,10 +1298,88 @@ function drawWeather() {
 }
 
 // ---------- scene ----------
+function drawHorizon() {
+  // Sky band + peaks over the far ground so every view has a horizon,
+  // a sun or moon, and depth behind the landmarks.
+  const { top, bot, d, dawn } = skyColors();
+  const bandH = H * 0.30;
+  const g = ctx.createLinearGradient(0, 0, 0, bandH);
+  g.addColorStop(0, top); g.addColorStop(0.45, bot); g.addColorStop(0.8, bot); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, bandH);
+  if (nightF > 0.12) {
+    for (let i = 0; i < 130; i++) {
+      const x = hash(i, 7) * W, y = hash(i, 13) * bandH * 0.8;
+      ctx.fillStyle = `rgba(255,255,255,${nightF * (0.4 + 0.6 * Math.abs(Math.sin(S.t * 2 + i))) * 0.95})`;
+      ctx.beginPath(); ctx.arc(x, y, hash(i, 3) * 1.7 + 0.5, 0, 7); ctx.fill();
+    }
+    if (nightF > 0.5 && S.rain < 0.4) for (let band = 0; band < 3; band++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 26) {
+        const y = H * (0.045 + band * 0.04) + Math.sin(x * 0.004 + S.t * 0.5 + band * 1.8) * 22;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = ['rgba(90,255,190,0.34)', 'rgba(120,200,255,0.26)', 'rgba(200,140,255,0.22)'][band];
+      ctx.lineWidth = 24 - band * 6; ctx.lineCap = 'round'; ctx.stroke();
+    }
+    const mx = W * 0.84, my = H * 0.105;
+    const mg = ctx.createRadialGradient(mx, my, 4, mx, my, 80);
+    mg.addColorStop(0, 'rgba(240,246,255,0.8)'); mg.addColorStop(1, 'rgba(240,246,255,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 80, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f2f6ff'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(190,205,230,0.85)';
+    [[-8, -5, 5], [7, 6, 4], [10, -10, 3.4]].forEach(([ox, oy, r]) => {
+      ctx.beginPath(); ctx.arc(mx + ox, my + oy, r, 0, 7); ctx.fill();
+    });
+  }
+  if (d > 0.03) {
+    const t = clamp((S.clock - 6) / 12, 0, 1);
+    const sx = W * (0.16 + t * 0.52), sy = bandH * 0.92 - Math.sin(t * Math.PI) * bandH * 0.62;
+    const sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 240);
+    sg.addColorStop(0, `rgba(255,${212 + dawn * 24 | 0},126,${0.9 * d})`);
+    sg.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 240, 0, 7); ctx.fill();
+    ctx.fillStyle = dawn > 0.35 ? '#ffab52' : '#fff0b0';
+    ctx.beginPath(); ctx.arc(sx, sy, 40, 0, 7); ctx.fill();
+    if (dawn > 0.25) {
+      ctx.save(); ctx.translate(sx, sy);
+      for (let i = 0; i < 7; i++) {
+        const a = -0.55 + i * 0.36 + Math.sin(S.t * 0.12 + i) * 0.03;
+        const grad = ctx.createLinearGradient(0, 0, Math.cos(a) * W * 0.7, Math.sin(a) * W * 0.7);
+        grad.addColorStop(0, `rgba(255,196,96,${0.15 * dawn})`); grad.addColorStop(1, 'rgba(255,196,96,0)');
+        ctx.fillStyle = grad;
+        poly([[0, 0], [Math.cos(a - 0.04) * W * 0.7, Math.sin(a - 0.04) * W * 0.7],
+              [Math.cos(a + 0.04) * W * 0.7, Math.sin(a + 0.04) * W * 0.7]], grad);
+      }
+      ctx.restore();
+    }
+  }
+  for (const [base, amp, alpha, seed] of [[0.30, 0.20, 0.5, 3.3], [0.345, 0.145, 0.72, 8.7]]) {
+    ctx.fillStyle = `rgba(${36 + d * 48 | 0},${58 + d * 64 | 0},${108 + d * 76 | 0},${alpha})`;
+    ctx.beginPath(); ctx.moveTo(0, H * base);
+    const peaks = [];
+    for (let x = 0; x <= W; x += 32) {
+      const y = H * base - fbm(x * 0.004 + S.camX * 0.012 + seed, seed) * H * amp;
+      peaks.push([x, y]); ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H * (base + 0.05)); ctx.lineTo(0, H * (base + 0.05)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = `rgba(245,250,255,${0.35 + 0.45 * d})`;
+    for (const [x, y] of peaks) if (y < H * (base - amp * 0.6)) poly([[x, y], [x + 14, y + 16], [x - 14, y + 16]], ctx.fillStyle);
+  }
+  for (let i = 0; i < 12; i++) {
+    const cx = ((hash(i, 21) * (W + 420) + S.t * (7 + i * 1.6)) % (W + 420)) - 210;
+    const cy = 26 + hash(i, 31) * bandH * 0.55;
+    const sc = 0.9 + hash(i, 41) * 1.15;
+    ctx.fillStyle = dawn > 0.35 ? 'rgba(255,205,170,0.85)' : nightF > 0.4 ? 'rgba(150,165,210,0.5)' : `rgba(255,255,255,${0.5 + d * 0.4})`;
+    [[0, 0, 44], [-38, 7, 30], [38, 7, 33], [6, -15, 32]].forEach(([ox, oy, r]) => {
+      ctx.beginPath(); ctx.ellipse(cx + ox * sc, cy + oy * sc, r * sc * 1.5, r * sc * 0.6, 0, 0, 7); ctx.fill();
+    });
+  }
+}
 function drawScene() {
   nightF = clamp(1 - daylight() * 1.35, 0, 1);
   drawSky();
   drawTerrain();
+  drawHorizon();
   drawRoute();
   // depth-sorted objects
   const items = [];
@@ -1260,12 +1396,12 @@ function drawScene() {
   ];
   for (const [x, y, f] of structures) if (near(x, y)) items.push({ s: x + y, f });
   for (const s of shards) if (near(s.x, s.y)) items.push({ s: s.x + s.y, f: () => drawShard(s) });
-  for (const n of npcs) if (near(n.x, n.y)) items.push({ s: n.x + n.y, f: () => drawPerson(n.x, n.y, 0, { cloak: n.c, trim: '#fff6e0', name: n.name, scale: 1.18 }) });
+  for (const n of npcs) if (near(n.x, n.y)) items.push({ s: n.x + n.y, f: () => drawPerson(n.x, n.y, 0, { cloak: n.c, trim: '#fff6e0', name: n.name, scale: 1.42 }) });
   for (const c of critters) if (near(c.x, c.y)) items.push({ s: c.x + c.y, f: () => drawCritter(c) });
   items.push({ s: S.vx + S.vy, f: drawVehicle });
   if (!S.inVehicle) items.push({
     s: S.px + S.py,
-    f: () => drawPerson(S.px, S.py, S.dir, { moving: S.moving, hop: Math.sin(S.hop * Math.PI), scale: 1.34, name: 'Wren · Lv ' + S.level }),
+    f: () => drawPerson(S.px, S.py, S.dir, { moving: S.moving, hop: Math.sin(S.hop * Math.PI), scale: 1.62, name: 'Wren · Lv ' + S.level }),
   });
   items.sort((a, b) => a.s - b.s);
   for (const it of items) it.f();
@@ -1294,7 +1430,7 @@ function drawScene() {
 
 // ---------- HUD ----------
 function panel(x, y, w, h, r = 14) {
-  ctx.fillStyle = 'rgba(14,18,38,0.68)';
+  ctx.fillStyle = 'rgba(14,18,38,0.54)';
   roundRect(x, y, w, h, r); ctx.fill();
   ctx.strokeStyle = 'rgba(255,217,77,0.35)'; ctx.lineWidth = 1.4;
   roundRect(x, y, w, h, r); ctx.stroke();
@@ -1408,7 +1544,7 @@ function drawMinimap(cx, cy, r, big = false) {
 function drawHUD() {
   const q = QUESTS[S.quest];
   // --- quest panel, top-left ---
-  panel(16, 16, 348, q ? 148 : 96);
+  panel(14, 14, 334, q ? 150 : 88);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffd94d'; ctx.font = '900 21px Georgia, serif';
   ctx.fillText('✦ Aurelia Vale', 32, 46);
@@ -1422,7 +1558,7 @@ function drawHUD() {
     const d = target ? Math.round(dist(S.px, S.py, target.x, target.y) * 12) : 0;
     ctx.fillText(`➤ ${q.goal}   ·   ${d} m`, 32, 111);
     ctx.fillStyle = 'rgba(255,246,224,0.82)'; ctx.font = '12.5px system-ui, sans-serif';
-    wrapText(q.text, 32, 131, 316, 16);
+    wrapText(q.text, 30, 131, 278, 15);
   } else {
     ctx.fillStyle = '#9dffce'; ctx.font = '800 15px system-ui, sans-serif';
     ctx.fillText('✦ Trail complete — free roam!', 32, 92);
@@ -1456,7 +1592,7 @@ function drawHUD() {
   ctx.fillStyle = '#ffd94d';
   poly([[W / 2, 50], [W / 2 - 6, 59], [W / 2 + 6, 59]], '#ffd94d');
   // --- clock + minimap, top-right ---
-  const mr = 86, mcx = W - mr - 22, mcy = mr + 30;
+  const mr = 74, mcx = W - mr - 20, mcy = mr + 30;
   panel(W - 216, 14, 202, 40, 12);
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff6e0'; ctx.font = '800 15px system-ui, sans-serif';
   const phase = S.clock < 5 ? '☾ Night' : S.clock < 8 ? '☀ Dawn' : S.clock < 17 ? '☀ Day' : S.clock < 20 ? '☀ Dusk' : '☾ Night';
@@ -1468,7 +1604,7 @@ function drawHUD() {
   ctx.fillStyle = 'rgba(255,246,224,0.8)'; ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('M — full map', mcx, mcy + 52 + mr + 20);
   // --- player card, bottom-left ---
-  panel(16, H - 128, 318, 112);
+  panel(14, H - 112, 292, 98);
   // portrait
   const pg = ctx.createRadialGradient(58, H - 92, 4, 58, H - 92, 34);
   pg.addColorStop(0, '#ffe9b0'); pg.addColorStop(1, '#e8913d');
@@ -1487,28 +1623,29 @@ function drawHUD() {
   ctx.fillText('Lv ' + S.level, 58, H - 52);
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff6e0'; ctx.font = '800 15.5px system-ui, sans-serif';
   ctx.fillText('Wren, Dawn-Bringer', 100, H - 104);
-  bar(100, H - 96, 216, 15, S.hp / 100, '#ff6b6b', `♥ ${Math.round(S.hp)} / 100`);
-  bar(100, H - 76, 216, 15, S.stamina / 100, '#9dff70', `⚡ Stamina`);
-  bar(100, H - 56, 216, 15, S.xp / (S.level * 300), '#c792ff', `✦ XP ${S.xp} / ${S.level * 300}`);
+  bar(100, H - 96, 188, 15, S.hp / 100, '#ff6b6b', `♥ ${Math.round(S.hp)} / 100`);
+  bar(100, H - 76, 188, 15, S.stamina / 100, '#9dff70', `⚡ Stamina`);
+  bar(100, H - 56, 188, 15, S.xp / (S.level * 300), '#c792ff', `✦ XP ${S.xp} / ${S.level * 300}`);
   ctx.fillStyle = '#ffd94d'; ctx.font = '800 13.5px system-ui, sans-serif';
   ctx.fillText(`◉ ${S.coins} coins    ◆ ${S.shardsGot}/5 sunshards`, 100, H - 26);
   // --- hotbar, bottom-centre ---
   const items = [['🗡', 'Sunblade'], ['🏹', 'Bow'], ['🧪', 'Tonic ×3'], ['🪔', 'Lantern'], ['🗺', 'Map [M]'], ['🎣', 'Rod']];
-  const hw = items.length * 62, hx = W / 2 - hw / 2, hy = H - 82;
+  const hw = items.length * 54, hx = W / 2 - hw / 2, hy = H - 70;
   items.forEach(([icon, label], i) => {
-    const x = hx + i * 62;
+    const x = hx + i * 54;
     ctx.fillStyle = i === 0 ? 'rgba(255,217,77,0.28)' : 'rgba(14,18,38,0.66)';
-    roundRect(x, hy, 56, 56, 12); ctx.fill();
+    roundRect(x, hy, 48, 48, 11); ctx.fill();
     ctx.strokeStyle = i === 0 ? '#ffd94d' : 'rgba(255,255,255,0.3)'; ctx.lineWidth = i === 0 ? 2.4 : 1.3;
-    roundRect(x, hy, 56, 56, 12); ctx.stroke();
+    roundRect(x, hy, 48, 48, 11); ctx.stroke();
     ctx.font = '25px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(icon, x + 28, hy + 33);
+    ctx.fillText(icon, x + 24, hy + 29);
     ctx.fillStyle = 'rgba(255,246,224,0.85)'; ctx.font = '600 9.5px system-ui, sans-serif';
-    ctx.fillText(label, x + 28, hy + 49);
+    ctx.fillText(label, x + 24, hy + 44);
     ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '700 10px system-ui';
     ctx.fillText(String(i + 1), x + 10, hy + 15);
   });
-  // --- controls / speed, bottom-right ---
+  // --- controls / speed, bottom-right (hidden in screenshot scenes) ---
+  if (!shotParam) {
   panel(W - 292, H - 128, 276, 112);
   ctx.textAlign = 'left'; ctx.fillStyle = '#ffd94d'; ctx.font = '800 13px system-ui, sans-serif';
   ctx.fillText(S.inVehicle ? '🚙 DUNE RUNNER' : '🧭 EXPLORER', W - 276, H - 104);
@@ -1519,6 +1656,11 @@ function drawHUD() {
   lines.forEach((l, i) => ctx.fillText(l, W - 276, H - 82 + i * 19));
   ctx.fillStyle = '#9dffce'; ctx.font = '800 13px system-ui, sans-serif';
   ctx.fillText(S.inVehicle ? `Speed ${Math.abs(Math.round(S.vSpeed * 4.2))} km/h` : 'Space hop · R rain · wheel zoom', W - 276, H - 26);
+  } else if (S.inVehicle) {
+    panel(W - 216, H - 62, 202, 46, 14);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#9dffce'; ctx.font = '900 19px system-ui, sans-serif';
+    ctx.fillText(`🚙 ${Math.abs(Math.round(S.vSpeed * 4.2))} km/h`, W - 115, H - 33);
+  }
   // --- toast ---
   if (S.toastT > 0 && S.toast) {
     ctx.font = '700 15px system-ui, sans-serif';
@@ -1564,28 +1706,30 @@ function drawHUD() {
 function stageShot(name) {
   S.started = true;
   if (name === '1') {
-    // Dawn panorama: Emberwick Market, fountain, stalls, Wren + Runner, Sunspire beyond
-    S.clock = 7.6; S.px = 52.2; S.py = 61.9; S.dir = -2.2; S.moving = true;
-    S.vx = 53.2; S.vy = 69.2; S.va = -0.45; S.zoom = 1.0;
+    // Sunset hero shot: Wren + Runner in the foreground, the Sunspire
+    // towering over the river bend with its pillar of light
+    S.clock = 16.7; S.px = 46.5; S.py = 43.5; S.dir = -2.3; S.moving = true;
+    S.vx = 48.9; S.vy = 45.3; S.va = -0.9; S.peekX = -5.8; S.peekY = -5.8; S.zoom = 0.72;
     S.quest = 0; S.shardsGot = 0;
     toast('Quest: Reach the Sunspire — follow the golden route.');
   } else if (name === '2') {
-    // Golden-hour drive into Lumen Harbour, lighthouse ahead
-    S.clock = 16.2; S.inVehicle = true; S.vSpeed = 9.5;
-    S.vx = 74.5; S.vy = 69; S.va = 0.5; S.peekX = 4.6; S.peekY = 4.6; S.px = S.vx; S.py = S.vy; S.dir = S.va;
-    S.zoom = 1.06; S.quest = 2; S.shardsGot = 3;
+    // Golden-hour drive into Lumen Harbour, lighthouse + sailboats ahead
+    S.clock = 16.55; S.inVehicle = true; S.vSpeed = 11;
+    S.vx = 76.8; S.vy = 82.4; S.va = 0.35; S.peekX = 4.2; S.peekY = 1.8; S.px = S.vx; S.py = S.vy; S.dir = S.va;
+    S.zoom = 0.9; S.quest = 2;
+    for (let i = 0; i < 26; i++) particles.push({ x: S.vx - i * 0.34 + (hash(i, 5) - 0.5) * 1.4, y: S.vy - i * 0.2 + (hash(i, 9) - 0.5) * 1.4, z: 0.5 + hash(i, 3) * 0.9, vx: 0, vy: 0, vz: 0, life: 0.55 + hash(i, 7) * 0.45, color: '#e8d3a8' }); S.shardsGot = 3;
     shards[0].got = shards[1].got = shards[2].got = true;
     toast('Driving the coast road to Lumen Harbour…');
   } else if (name === '3') {
-    // Full map + route at the Windmill Farms
-    S.clock = 11.4; S.px = 52; S.py = 60.5; S.dir = -1.2;
-    S.vx = 49.2; S.vy = 62.5; S.va = 0.7; S.zoom = 0.95;
+    // Emberwick Market at full bustle: fountain, stalls, bunting, neighbours
+    S.clock = 10.6; S.px = 52.3; S.py = 61.6; S.dir = -2.1; S.moving = true;
+    S.vx = 47.4; S.vy = 64.6; S.va = 0.65; S.peekX = 0; S.peekY = -1.2; S.zoom = 0.98;
     S.quest = 1; S.shardsGot = 2; shards[0].got = true; shards[1].got = true;
-    S.mapOpen = true;
+    toast('Emberwick Market — Mira has marked the shard trail on your map.');
   } else if (name === '4') {
-    // Night at the Crystal Observatory under aurora, beacon lit far away
-    S.clock = 22.6; S.px = 30.6; S.py = 82.6; S.dir = -2.4; S.moving = true;
-    S.vx = 33.6; S.vy = 84.4; S.va = -0.65; S.zoom = 1.02;
+    // Night at the Crystal Observatory: great dome, telescope beam, aurora
+    S.clock = 22.6; S.px = 32.5; S.py = 84.5; S.dir = -2.5; S.moving = true;
+    S.vx = 35.8; S.vy = 86.4; S.va = -0.7; S.peekX = -3.2; S.peekY = -3.2; S.zoom = 0.9;
     S.quest = 4; S.shardsGot = 4; S.beaconLit = true;
     shards[0].got = shards[1].got = shards[2].got = shards[3].got = true;
     toast('The shards hum. Sister Vale waits at the great lens.');
