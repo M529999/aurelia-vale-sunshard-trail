@@ -1137,10 +1137,10 @@ function drawShard(s) {
 function drawLeviathan() {
   // A colossal sky-whale circles the Sunspire, runes glowing along its flank.
   const a = S.t * 0.07;
-  const x = 38 + Math.cos(a) * 13, y = 34 + Math.sin(a) * 13;
-  const z = 15.5 + Math.sin(S.t * 0.5) * 0.8;
+  const x = 38 + Math.cos(a) * 11, y = 34 + Math.sin(a) * 11;
+  const z = 14 + Math.sin(S.t * 0.5) * 0.8;
   const [sx, sy] = project(x, y, z);
-  const s = S.zoom * 1.9;
+  const s = S.zoom * 2.65;
   const flip = Math.cos(a + Math.PI / 2) >= 0 ? 1 : -1;
   const sway = Math.sin(S.t * 1.6) * 4 * s;
   ctx.save(); ctx.translate(sx, sy); ctx.scale(flip, 1);
@@ -1650,7 +1650,8 @@ function drawHUD() {
   drawMinimap(mcx, mcy + 52, mr);
   ctx.fillStyle = 'rgba(255,246,224,0.8)'; ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('M — full map', mcx, mcy + 52 + mr + 20);
-  // --- player card, bottom-left ---
+  // --- player card, bottom-left (hidden in screenshot scenes) ---
+  if (!shotParam) {
   panel(14, H - 112, 292, 98);
   // portrait
   const pg = ctx.createRadialGradient(58, H - 92, 4, 58, H - 92, 34);
@@ -1675,8 +1676,9 @@ function drawHUD() {
   bar(100, H - 56, 188, 15, S.xp / (S.level * 300), '#c792ff', `✦ XP ${S.xp} / ${S.level * 300}`);
   ctx.fillStyle = '#ffd94d'; ctx.font = '800 13.5px system-ui, sans-serif';
   ctx.fillText(`◉ ${S.coins} coins    ◆ ${S.shardsGot}/5 sunshards`, 100, H - 26);
+  }
   // --- hotbar, bottom-centre ---
-  const items = [['🗡', 'Sunblade'], ['🏹', 'Bow'], ['🧪', 'Tonic ×3'], ['🪔', 'Lantern'], ['🗺', 'Map [M]'], ['🎣', 'Rod']];
+  const items = shotParam ? [] : [['🗡', 'Sunblade'], ['🏹', 'Bow'], ['🧪', 'Tonic ×3'], ['🪔', 'Lantern'], ['🗺', 'Map [M]'], ['🎣', 'Rod']];
   const hw = items.length * 54, hx = W / 2 - hw / 2, hy = H - 70;
   items.forEach(([icon, label], i) => {
     const x = hx + i * 54;
