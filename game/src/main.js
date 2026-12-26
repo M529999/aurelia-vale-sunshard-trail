@@ -1134,6 +1134,52 @@ function drawShard(s) {
   }
 }
 
+function drawLeviathan() {
+  // A colossal sky-whale circles the Sunspire, runes glowing along its flank.
+  const a = S.t * 0.07;
+  const x = 38 + Math.cos(a) * 13, y = 34 + Math.sin(a) * 13;
+  const z = 15.5 + Math.sin(S.t * 0.5) * 0.8;
+  const [sx, sy] = project(x, y, z);
+  const s = S.zoom * 1.9;
+  const flip = Math.cos(a + Math.PI / 2) >= 0 ? 1 : -1;
+  const sway = Math.sin(S.t * 1.6) * 4 * s;
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(flip, 1);
+  // tail fluke
+  ctx.fillStyle = lit('#3d6fc9', 0.92);
+  poly([[-52 * s, 0], [-86 * s, -20 * s + sway], [-78 * s, 2 * s], [-88 * s, 20 * s + sway]], lit('#3d6fc9', 0.92));
+  // body
+  const bg = ctx.createLinearGradient(0, -26 * s, 0, 26 * s);
+  bg.addColorStop(0, lit('#5f9fe8')); bg.addColorStop(0.55, lit('#3d6fc9')); bg.addColorStop(1, lit('#d9ecfa'));
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.ellipse(0, 0, 62 * s, 24 * s, -0.06, 0, 7); ctx.fill();
+  // belly ridges
+  ctx.strokeStyle = 'rgba(90,140,190,0.55)'; ctx.lineWidth = 2 * s;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath(); ctx.arc(28 * s - i * 13 * s, 12 * s, 15 * s, 0.25, Math.PI - 0.6); ctx.stroke();
+  }
+  // pectoral fin
+  poly([[16 * s, 14 * s], [-6 * s, 42 * s + sway], [30 * s, 24 * s]], lit('#2e5aa8'));
+  // dorsal crystal spines
+  for (let i = 0; i < 6; i++) {
+    const ox = (38 - i * 15) * s, oy = -20 * s + Math.abs(i - 2.5) * 2.4 * s;
+    poly([[ox, oy], [ox + 6 * s, oy - 17 * s], [ox + 12 * s, oy]], i % 2 ? '#c792ff' : '#8fd8ff');
+  }
+  // glowing runes
+  ctx.fillStyle = nightF > 0.3 ? '#aef3ff' : '#dff6ff';
+  for (let i = 0; i < 7; i++) {
+    ctx.beginPath(); ctx.arc((40 - i * 14) * s, -4 * s + Math.sin(i * 1.4) * 5 * s, 3.1 * s, 0, 7); ctx.fill();
+  }
+  // eye + smile
+  ctx.fillStyle = '#14213d'; ctx.beginPath(); ctx.arc(46 * s, -6 * s, 4.4 * s, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(47.5 * s, -7.5 * s, 1.6 * s, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,33,61,0.7)'; ctx.lineWidth = 2.4 * s;
+  ctx.beginPath(); ctx.arc(50 * s, 4 * s, 9 * s, 0.35, Math.PI * 0.72); ctx.stroke();
+  ctx.restore();
+  // shadow far below
+  const [gx, gy] = project(x, y, Math.max(heightAt(x, y), 0));
+  ctx.fillStyle = 'rgba(20,40,60,0.16)';
+  ctx.beginPath(); ctx.ellipse(gx, gy, 86 * S.zoom, 30 * S.zoom, 0, 0, 7); ctx.fill();
+}
 function drawRoute() {
   const target = S.waypoint || questTarget();
   if (!target) return;
@@ -1405,6 +1451,7 @@ function drawScene() {
   });
   items.sort((a, b) => a.s - b.s);
   for (const it of items) it.f();
+  drawLeviathan();
   // particles
   for (const p of particles) {
     const [px, py] = project(p.x, p.y, p.z);
@@ -1709,7 +1756,7 @@ function stageShot(name) {
     // Sunset hero shot: Wren + Runner in the foreground, the Sunspire
     // towering over the river bend with its pillar of light
     S.clock = 16.7; S.px = 46.5; S.py = 43.5; S.dir = -2.3; S.moving = true;
-    S.vx = 48.9; S.vy = 45.3; S.va = -0.9; S.peekX = -5.8; S.peekY = -5.8; S.zoom = 0.72;
+    S.vx = 48.9; S.vy = 45.3; S.va = -0.9; S.peekX = -6.4; S.peekY = -6.4; S.zoom = 0.66;
     S.quest = 0; S.shardsGot = 0;
     toast('Quest: Reach the Sunspire — follow the golden route.');
   } else if (name === '2') {
@@ -1721,11 +1768,11 @@ function stageShot(name) {
     shards[0].got = shards[1].got = shards[2].got = true;
     toast('Driving the coast road to Lumen Harbour…');
   } else if (name === '3') {
-    // Emberwick Market at full bustle: fountain, stalls, bunting, neighbours
-    S.clock = 10.6; S.px = 52.3; S.py = 61.6; S.dir = -2.1; S.moving = true;
-    S.vx = 47.4; S.vy = 64.6; S.va = 0.65; S.peekX = 0; S.peekY = -1.2; S.zoom = 0.98;
+    // Ember Forge under the volcano: lava, sparks, ash-dark highlands
+    S.clock = 17.3; S.px = 82.5; S.py = 31.5; S.dir = -2.2; S.moving = true;
+    S.vx = 79.8; S.vy = 34.6; S.va = -0.8; S.peekX = 3.4; S.peekY = -3.4; S.zoom = 0.82;
     S.quest = 1; S.shardsGot = 2; shards[0].got = true; shards[1].got = true;
-    toast('Emberwick Market — Mira has marked the shard trail on your map.');
+    toast('The Ember Forge — the volcano breathes over the highlands.');
   } else if (name === '4') {
     // Night at the Crystal Observatory: great dome, telescope beam, aurora
     S.clock = 22.6; S.px = 32.5; S.py = 84.5; S.dir = -2.5; S.moving = true;
